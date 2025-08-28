@@ -19,9 +19,10 @@ class EmployeeServiceImpl implements EmployeeService {
     return _database!;
   }
 
+  //INITIALIZE DATABASE
   Future<Database> initDB() async {
     String path = join(await getDatabasesPath(), 'company.db');
-
+    // CREATE TABLE
     return await openDatabase(
       path,
       version: 1,
@@ -39,6 +40,7 @@ class EmployeeServiceImpl implements EmployeeService {
     );
   }
 
+  //INSERT EMPLOYEE
   @override
   Future<int> addEmployee(EmployeeModel employee) async {
     try {
@@ -51,6 +53,7 @@ class EmployeeServiceImpl implements EmployeeService {
     }
   }
 
+  //GET EMPLOYEES
   @override
   Future<List<EmployeeModel>> fetchEmployees() async {
     try {
@@ -63,5 +66,38 @@ class EmployeeServiceImpl implements EmployeeService {
       debugPrint('Failed to fetch employees');
       throw Exception('Failed to fetch employees');
     }
+  }
+
+  // UPDATE EMPLOYEES
+  @override
+  Future<int> updateEmployee(EmployeeModel employee) async {
+    try {
+      final dbClient = await db;
+
+      return await dbClient.update('employees', employee.toMap(),
+          where: 'id = ?', whereArgs: [employee.id]);
+    } catch (e) {
+      debugPrint('Failed to update employees');
+      throw Exception('Failed to update employees');
+    }
+  }
+
+  //DELETE EMPLOYEES
+  @override
+  Future<int> deleteEmployee(int id) async {
+    try {
+      final dbClient = await db;
+
+      return await dbClient
+          .delete('employees', where: 'id = ?', whereArgs: [id]);
+    } catch (e) {
+      debugPrint('Failed to delete employees');
+      throw Exception('Failed to delete employees');
+    }
+  }
+
+  Future closeDB() async {
+    final dbClient = await db;
+    await dbClient.close();
   }
 }
