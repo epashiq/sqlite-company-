@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:sqlite_company/controller/services/employee_service.dart';
@@ -39,7 +40,19 @@ class EmployeeServiceImpl implements EmployeeService {
   }
 
   @override
-  Future<int> insertEmployee(EmployeeModel employee) {
+  Future<int> addEmployee(EmployeeModel employee) async {
+    try {
+      final dbClient = await db;
+
+      return await dbClient.insert('employees', employee.toMap());
+    } catch (e) {
+      debugPrint('Failed to add employee');
+      throw Exception('Failed to add employee');
+    }
+  }
+  
+  @override
+  Future<List<EmployeeModel>> fetchEmployees() {
     throw UnimplementedError();
   }
 }
