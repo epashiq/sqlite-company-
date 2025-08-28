@@ -50,9 +50,18 @@ class EmployeeServiceImpl implements EmployeeService {
       throw Exception('Failed to add employee');
     }
   }
-  
+
   @override
-  Future<List<EmployeeModel>> fetchEmployees() {
-    throw UnimplementedError();
+  Future<List<EmployeeModel>> fetchEmployees() async {
+    try {
+      final dbClient = await db;
+
+      final result = await dbClient.query('employees');
+
+      return result.map((e) => EmployeeModel.fromMap(e)).toList();
+    } catch (e) {
+      debugPrint('Failed to fetch employees');
+      throw Exception('Failed to fetch employees');
+    }
   }
 }
