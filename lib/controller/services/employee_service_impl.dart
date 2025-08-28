@@ -1,3 +1,5 @@
+
+
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -13,43 +15,48 @@ class EmployeeServiceImpl implements EmployeeService {
 
   static Database? _database;
 
-  Future<Database> get db async {
+  Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await initDB();
+    _database = await initDatabase();
     return _database!;
   }
 
   //INITIALIZE DATABASE
-  Future<Database> initDB() async {
-    String path = join(await getDatabasesPath(), 'company.db');
-    // CREATE TABLE
+  Future<Database> initDatabase() async {
+    final dbPath = await getDatabasesPath();
+
+    final path = join(dbPath, 'company.db');
+
     return await openDatabase(
       path,
       version: 1,
-      onCreate: (db, version) async {
-        await db.execute('''
-        CREATE TABLE employees(
-
-         id INTEGER PRIMARY KEY AUTOINCREMENT,
-         name TEXT,
-         department TEXT,
-         salary INTEGER
-        )      
-     ''');
-      },
+      onCreate: createDB,
     );
   }
+  //CREATE DATABASE
+  Future<void> createDB(Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE employees (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT,
+         department TEXT,
+         salary INTEGER
+      )
+    ''');
+  }
+
+ 
 
   //INSERT EMPLOYEE
   @override
   Future<int> addEmployee(EmployeeModel employee) async {
     try {
-      final dbClient = await db;
+      final db = await database;
 
-      return await dbClient.insert('employees', employee.toMap());
+      return await db.insert('employees', employee.toMap());
     } catch (e) {
       debugPrint('Failed to add employee');
-      throw Exception('Failed to add employee');
+      throw Exception('Failed to add employee: $e');
     }
   }
 
@@ -57,9 +64,9 @@ class EmployeeServiceImpl implements EmployeeService {
   @override
   Future<List<EmployeeModel>> fetchEmployees() async {
     try {
-      final dbClient = await db;
+      final db = await database;
 
-      final result = await dbClient.query('employees');
+      final result = await db.query('employees');
 
       return result.map((e) => EmployeeModel.fromMap(e)).toList();
     } catch (e) {
@@ -72,9 +79,9 @@ class EmployeeServiceImpl implements EmployeeService {
   @override
   Future<int> updateEmployee(EmployeeModel employee) async {
     try {
-      final dbClient = await db;
+      final db = await database;
 
-      return await dbClient.update('employees', employee.toMap(),
+      return await db.update('employees', employee.toMap(),
           where: 'id = ?', whereArgs: [employee.id]);
     } catch (e) {
       debugPrint('Failed to update employees');
@@ -86,10 +93,9 @@ class EmployeeServiceImpl implements EmployeeService {
   @override
   Future<int> deleteEmployee(int id) async {
     try {
-      final dbClient = await db;
+      final db = await database;
 
-      return await dbClient
-          .delete('employees', where: 'id = ?', whereArgs: [id]);
+      return await db.delete('employees', where: 'id = ?', whereArgs: [id]);
     } catch (e) {
       debugPrint('Failed to delete employees');
       throw Exception('Failed to delete employees');
@@ -97,7 +103,7 @@ class EmployeeServiceImpl implements EmployeeService {
   }
 
   Future closeDB() async {
-    final dbClient = await db;
-    await dbClient.close();
+    final db = await database;
+    await db.close();
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:sqlite_company/controller/services/employee_service_impl.dart';
 import 'package:sqlite_company/model/employee_model.dart';
 
@@ -7,8 +7,18 @@ class EmployeeProvider with ChangeNotifier {
   List<EmployeeModel> employees = [];
   bool isLoading = false;
 
-  Future<void> addEmployee(EmployeeModel employee) async {
-    await employeeServiceImpl.addEmployee(employee);
+  TextEditingController namecontroller = TextEditingController();
+  TextEditingController departmentcontroller = TextEditingController();
+  TextEditingController salarycontroller = TextEditingController();
+
+  Future<void> addEmployee() async {
+    final name = namecontroller.text.trim();
+    final dept = departmentcontroller.text.trim();
+    final salary = int.tryParse(salarycontroller.text.trim());
+
+    await employeeServiceImpl.addEmployee(
+        EmployeeModel(name: name, department: dept, salary: salary!));
+    clearControllers();
 
     await fetchEmployees();
   }
@@ -36,5 +46,12 @@ class EmployeeProvider with ChangeNotifier {
   Future<void> deleteEmployee(int id) async {
     await employeeServiceImpl.deleteEmployee(id);
     await fetchEmployees();
+  }
+
+  void clearControllers() {
+    namecontroller.clear();
+    departmentcontroller.clear();
+    salarycontroller.clear();
+    notifyListeners();
   }
 }
