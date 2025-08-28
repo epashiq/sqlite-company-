@@ -1,9 +1,8 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sqlite_company/controller/provider/employee_provider.dart';
-import 'package:sqlite_company/view/widgets/textform_field_widget.dart';
+import 'package:sqlite_company/view/screens/edit_employee_screen.dart';
+import 'package:sqlite_company/view/widgets/add_employee_diolog_widget.dart';
 
 class AddEmployeeScreen extends StatefulWidget {
   const AddEmployeeScreen({super.key});
@@ -13,6 +12,16 @@ class AddEmployeeScreen extends StatefulWidget {
 }
 
 class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final employeeProvider =
+        Provider.of<EmployeeProvider>(context, listen: false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      employeeProvider.fetchEmployees();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final employeeProvider = Provider.of<EmployeeProvider>(context);
@@ -53,54 +62,110 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             } else {
               return ListView.separated(
                 itemCount: employeePro.employees.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 10),
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final employee = employeePro.employees[index];
                   return Card(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
+                      borderRadius: BorderRadius.circular(16),
                     ),
-                    elevation: 3,
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 10),
-                      leading: CircleAvatar(
-                        backgroundColor: Colors.amber.shade700,
-                        child: Text(
-                          employee.name[0].toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        employee.name,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      subtitle: Column(
+                    elevation: 4,
+                    shadowColor: Colors.black26,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text("Dept: ${employee.department}"),
-                          Text("Salary: ₹${employee.salary}"),
-                        ],
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.edit, color: Colors.blue),
-                            onPressed: () {},
+                          CircleAvatar(
+                            radius: 28,
+                            backgroundColor: Colors.amber.shade700,
+                            child: Text(
+                              employee.name[0].toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.red),
-                            onPressed: () {
-                              employeeProvider.deleteEmployee(employee.id!);
-                            },
+                          const SizedBox(width: 16),
+
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  employee.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.apartment,
+                                        size: 18, color: Colors.grey),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      employee.department,
+                                      style: const TextStyle(
+                                          color: Colors.black54),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 4),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.currency_rupee,
+                                        size: 18, color: Colors.grey),
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 4),
+                                      decoration: BoxDecoration(
+                                        color: Colors.green.shade100,
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Text(
+                                        "${employee.salary}",
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.green,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
+
+                          Column(
+                            children: [
+                              IconButton(
+                                icon: const Icon(Icons.edit,
+                                    color: Colors.blueAccent),
+                                onPressed: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => EditEmployeeScreen(
+                                          employee: employee),
+                                    ),
+                                  );
+                                },
+                              ),
+                              IconButton(
+                                icon: const Icon(Icons.delete,
+                                    color: Colors.redAccent),
+                                onPressed: () {
+                                  employeeProvider.deleteEmployee(employee.id!);
+                                },
+                              ),
+                            ],
+                          )
                         ],
                       ),
                     ),
@@ -122,74 +187,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           showDialog(
             context: context,
             builder: (context) {
-              return Dialog(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20.0),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'Add Employee',
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.amber,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        TextformFieldWidget(
-                          hintText: 'Name',
-                          controller: employeeProvider.namecontroller,
-                        ),
-                        const SizedBox(height: 15),
-                        TextformFieldWidget(
-                          hintText: 'Department',
-                          controller: employeeProvider.departmentcontroller,
-                        ),
-                        const SizedBox(height: 15),
-                        TextformFieldWidget(
-                          hintText: 'Salary',
-                          controller: employeeProvider.salarycontroller,
-                          keyboardType: TextInputType.number,
-                        ),
-                        const SizedBox(height: 25),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            TextButton(
-                              onPressed: () {
-                                Navigator.pop(context);
-                              },
-                              child: const Text("Cancel"),
-                            ),
-                            const SizedBox(width: 10),
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.amber,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              onPressed: () async {
-                                employeeProvider.addEmployee();
-                                Navigator.pop(context);
-                              },
-                              child: const Text(
-                                "Add",
-                                style: TextStyle(color: Colors.white),
-                              ),
-                            ),
-                          ],
-                        )
-                      ],
-                    ),
-                  ),
-                ),
-              );
+              return const AddEmployeeDiologWidget();
             },
           );
         },

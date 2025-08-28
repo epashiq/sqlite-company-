@@ -16,11 +16,17 @@ class EmployeeProvider with ChangeNotifier {
     final dept = departmentcontroller.text.trim();
     final salary = int.tryParse(salarycontroller.text.trim());
 
-    await employeeServiceImpl.addEmployee(
-        EmployeeModel(name: name, department: dept, salary: salary!));
-    clearControllers();
+    final newEmployee =
+        EmployeeModel(name: name, department: dept, salary: salary!);
 
-    await fetchEmployees();
+    await employeeServiceImpl.addEmployee(newEmployee);
+    employees.insert(0, newEmployee);
+
+    clearControllers();
+    
+    notifyListeners();
+
+    // await fetchEmployees();
   }
 
   Future<void> fetchEmployees() async {

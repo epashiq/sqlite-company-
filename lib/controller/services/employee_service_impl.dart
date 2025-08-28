@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
@@ -33,6 +31,7 @@ class EmployeeServiceImpl implements EmployeeService {
       onCreate: createDB,
     );
   }
+
   //CREATE DATABASE
   Future<void> createDB(Database db, int version) async {
     await db.execute('''
@@ -44,8 +43,6 @@ class EmployeeServiceImpl implements EmployeeService {
       )
     ''');
   }
-
- 
 
   //INSERT EMPLOYEE
   @override
