@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:sqlite_company/controller/provider/employee_provider.dart';
-import 'package:sqlite_company/view/screens/add_employee_screen.dart';
+import 'package:sqlite_company/view/screens/fruit_selector_screen.dart';
 
 void main() {
   runApp(const MyApp());
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -22,7 +21,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: const AddEmployeeScreen(),
+        home: const FruitSelectorScreen(),
       ),
     );
   }

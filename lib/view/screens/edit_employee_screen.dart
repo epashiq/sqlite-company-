@@ -63,7 +63,10 @@ class _EditEmployeeScreenState extends State<EditEmployeeScreen> {
                     hintText: 'Department', controller: designationController),
                 const SizedBox(height: 10),
                 TextformFieldWidget(
-                    hintText: 'Salary', controller: salaryController),
+                  hintText: 'Salary',
+                  controller: salaryController,
+                  keyboardType: TextInputType.number,
+                ),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,

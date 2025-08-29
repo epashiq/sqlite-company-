@@ -20,13 +20,10 @@ class EmployeeProvider with ChangeNotifier {
         EmployeeModel(name: name, department: dept, salary: salary!);
 
     await employeeServiceImpl.addEmployee(newEmployee);
-    employees.insert(0, newEmployee);
+    // employees.insert(0, newEmployee);
 
     clearControllers();
-    
-    notifyListeners();
-
-    // await fetchEmployees();
+    await fetchEmployees();
   }
 
   Future<void> fetchEmployees() async {

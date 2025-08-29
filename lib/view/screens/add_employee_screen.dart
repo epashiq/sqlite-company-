@@ -90,7 +90,6 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                             ),
                           ),
                           const SizedBox(width: 16),
-
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,7 +140,6 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                               ],
                             ),
                           ),
-
                           Column(
                             children: [
                               IconButton(
@@ -192,6 +190,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
           );
         },
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }
